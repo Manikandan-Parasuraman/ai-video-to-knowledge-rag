@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+celery
+redis
+openai-whisper
+langchain
+langchain-community
+faiss-cpu
+sentence-transformers
+pymongo
+pytest

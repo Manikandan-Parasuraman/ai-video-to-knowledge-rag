@@ -1,0 +1,22 @@
+version: '3.9'
+
+services:
+  backend:
+    build: .
+    volumes:
+      - ./data:/data
+    depends_on:
+      - mongodb
+      - redis
+
+  mongodb:
+    image: mongo
+
+  redis:
+    image: redis
+
+  celery:
+    build: .
+    command: celery -A backend.tasks worker --loglevel=info
+    depends_on:
+      - redis
