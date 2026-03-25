@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VideoRAG – AI Video to Knowledge Platform</title>
+  <meta name="description" content="Transform any video into an interactive knowledge base. Ask questions, generate study packs, summaries, flashcards, and quizzes powered by AI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient background orbs -->
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+    <div class="sidebar-logo">
+      <div class="logo-icon" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="32" height="32" rx="8" fill="url(#logoGrad)"/>
+          <path d="M10 11L22 16L10 21V11Z" fill="white"/>
+          <circle cx="22" cy="11" r="4" fill="url(#dotGrad)" opacity="0.9"/>
+          <defs>
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32">
+              <stop offset="0%" stop-color="#7C3AED"/>
+              <stop offset="100%" stop-color="#06B6D4"/>
+            </linearGradient>
+            <radialGradient id="dotGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#F59E0B"/>
+              <stop offset="100%" stop-color="#EF4444"/>
+            </radialGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="logo-text">VideoRAG</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" id="nav-process" data-view="process" aria-current="page">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M15 10l4.553-2.069A1 1 0 0121 8.82V15.18a1 1 0 01-1.447.89L15 14"/>
+          <rect x="1" y="6" width="14" height="12" rx="2"/>
+        </svg>
+        <span>Process Video</span>
+      </button>
+      <button class="nav-item" id="nav-query" data-view="query">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+        </svg>
+        <span>Ask Questions</span>
+      </button>
+      <button class="nav-item" id="nav-study" data-view="study">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+        <span>Study Mode</span>
+      </button>
+      <button class="nav-item" id="nav-history" data-view="history">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span>History</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-user">
+      <div class="user-avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div class="user-info">
+        <span class="user-name" id="display-user-id">User</span>
+        <span class="user-status">Free Plan</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile topbar -->
+  <header class="mobile-topbar" role="banner">
+    <button class="hamburger" id="hamburger-btn" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="mobile-logo">
+      <span>VideoRAG</span>
+    </div>
+    <div class="mobile-actions"></div>
+  </header>
+
+  <!-- Main content -->
+  <main class="main-content" role="main">
+
+    <!-- ========================= VIEW: PROCESS VIDEO ========================= -->
+    <section class="view active" id="view-process" aria-label="Process Video">
+      <div class="view-header">
+        <h1 class="view-title">Process a Video</h1>
+        <p class="view-subtitle">Turn any video into a searchable knowledge base in seconds.</p>
+      </div>
+
+      <div class="card input-card">
+        <form id="process-form" novalidate>
+          <div class="form-grid">
+
+            <div class="form-group" id="group-user-id">
+              <label class="form-label" for="user-id">
+                <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+                User ID
+              </label>
+              <input
+                type="text"
+                id="user-id"
+                class="form-input"
+                placeholder="e.g. user_123"
+                required
+                autocomplete="username"
+                aria-describedby="user-id-hint"
+              />
+              <span class="form-hint" id="user-id-hint">Your unique identifier for isolated storage.</span>
+              <span class="form-error" id="user-id-error"></span>
+            </div>
+
+            <div class="form-group" id="group-video-id">
+              <label class="form-label" for="video-id">
+                <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="4" width="20" height="16" rx="2"/>
+                  <path d="M10 9l5 3-5 3V9z"/>
+                </svg>
+                Video ID
+              </label>
+              <input
+                type="text"
+                id="video-id"
+                class="form-input"
+                placeholder="e.g. vid_lecture_01"
+                required
+                aria-describedby="video-id-hint"
+              />
+              <span class="form-hint" id="video-id-hint">A unique name for this video in your library.</span>
+              <span class="form-error" id="video-id-error"></span>
+            </div>
+
+            <div class="form-group form-group-full" id="group-url">
+              <label class="form-label" for="video-url">
+                <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/>
+                  <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/>
+                </svg>
+                Video URL
+              </label>
+              <div class="input-with-badge">
+                <input
+                  type="url"
+                  id="video-url"
+                  class="form-input"
+                  placeholder="https://www.youtube.com/watch?v=..."
+                  required
+                  autocomplete="url"
+                  aria-describedby="video-url-hint"
+                />
+                <div class="url-badges">
+                  <span class="badge">YouTube</span>
+                  <span class="badge">MP4</span>
+                  <span class="badge">Vimeo</span>
+                </div>
+              </div>
+              <span class="form-hint" id="video-url-hint">Paste any video URL – YouTube, direct MP4, or Vimeo.</span>
+              <span class="form-error" id="video-url-error"></span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submit-process">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+              <span>Process Video</span>
+              <div class="btn-shimmer"></div>
+            </button>
+            <button type="button" class="btn btn-ghost" id="btn-clear-form">Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Processing status -->
+      <div class="status-area" id="process-status" aria-live="polite" aria-atomic="true"></div>
+
+      <!-- Recent videos mini list -->
+      <div class="card" id="recent-videos-card">
+        <div class="card-header">
+          <h2 class="card-title">Recent Videos</h2>
+          <span class="card-badge" id="recent-count">0 videos</span>
+        </div>
+        <div class="recent-list" id="recent-list">
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M15 10l4.553-2.069A1 1 0 0121 8.82V15.18a1 1 0 01-1.447.89L15 14"/>
+              <rect x="1" y="6" width="14" height="12" rx="2"/>
+            </svg>
+            <p>No videos processed yet.</p>
+            <span>Submit your first video above to get started.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================= VIEW: ASK QUESTIONS ========================= -->
+    <section class="view" id="view-query" aria-label="Ask Questions" hidden>
+      <div class="view-header">
+        <h1 class="view-title">Ask Questions</h1>
+        <p class="view-subtitle">Chat with your video knowledge base using AI.</p>
+      </div>
+
+      <div class="query-layout">
+        <div class="card query-config-card">
+          <div class="card-header">
+            <h2 class="card-title">Context</h2>
+          </div>
+          <form id="query-config-form">
+            <div class="form-group">
+              <label class="form-label" for="q-user-id">User ID</label>
+              <input type="text" id="q-user-id" class="form-input" placeholder="user_123" />
+              <span class="form-error" id="q-user-id-error"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="q-video-id">Video ID</label>
+              <input type="text" id="q-video-id" class="form-input" placeholder="vid_lecture_01" />
+              <span class="form-error" id="q-video-id-error"></span>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm" id="load-video-btn">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+              </svg>
+              Load
+            </button>
+          </form>
+
+          <div class="loaded-video-info" id="loaded-video-info" hidden>
+            <div class="info-chip success">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              Video loaded
+            </div>
+            <p class="loaded-video-label" id="loaded-video-label"></p>
+          </div>
+        </div>
+
+        <div class="chat-container">
+          <div class="chat-messages" id="chat-messages" aria-live="polite" aria-label="Chat messages">
+            <div class="chat-welcome">
+              <div class="chat-welcome-icon" aria-hidden="true">🤖</div>
+              <h3>Ready to answer your questions</h3>
+              <p>Load a video context on the left, then ask anything about the video content.</p>
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <form id="query-form" class="chat-form">
+              <div class="chat-input-wrap">
+                <textarea
+                  id="query-input"
+                  class="chat-input"
+                  placeholder="Ask a question about the video..."
+                  rows="1"
+                  aria-label="Question input"
+                ></textarea>
+                <button type="submit" class="chat-send-btn" id="query-submit" aria-label="Send question">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="22" y1="2" x2="11" y2="13"/>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                  </svg>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================= VIEW: STUDY MODE ========================= -->
+    <section class="view" id="view-study" aria-label="Study Mode" hidden>
+      <div class="view-header">
+        <h1 class="view-title">AI Study Mode</h1>
+        <p class="view-subtitle">Generate summaries, notes, flashcards & quizzes from a video.</p>
+      </div>
+
+      <div class="card input-card">
+        <form id="study-form" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="s-user-id">User ID</label>
+              <input type="text" id="s-user-id" class="form-input" placeholder="user_123" required />
+              <span class="form-error" id="s-user-id-error"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="s-video-id">Video ID</label>
+              <input type="text" id="s-video-id" class="form-input" placeholder="vid_lecture_01" required />
+              <span class="form-error" id="s-video-id-error"></span>
+            </div>
+            <div class="form-group form-group-full">
+              <label class="form-label" for="s-text">Video Transcript / Text</label>
+              <textarea
+                id="s-text"
+                class="form-input form-textarea"
+                placeholder="Paste the video transcript or key content here for study pack generation..."
+                rows="5"
+                required
+              ></textarea>
+              <span class="form-error" id="s-text-error"></span>
+            </div>
+          </div>
+
+          <div class="study-options">
+            <p class="study-options-label">Generate:</p>
+            <div class="study-checkboxes">
+              <label class="checkbox-label">
+                <input type="checkbox" id="opt-summary" checked />
+                <span class="checkbox-custom"></span>
+                Summary
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="opt-notes" checked />
+                <span class="checkbox-custom"></span>
+                Study Notes
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="opt-flashcards" checked />
+                <span class="checkbox-custom"></span>
+                Flashcards
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="opt-quiz" checked />
+                <span class="checkbox-custom"></span>
+                Quiz
+              </label>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="study-submit">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                <path d="M2 17l10 5 10-5"/>
+                <path d="M2 12l10 5 10-5"/>
+              </svg>
+              Generate Study Pack
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Study results -->
+      <div id="study-results" aria-live="polite"></div>
+    </section>
+
+    <!-- ========================= VIEW: HISTORY ========================= -->
+    <section class="view" id="view-history" aria-label="History" hidden>
+      <div class="view-header">
+        <h1 class="view-title">Processing History</h1>
+        <p class="view-subtitle">All videos processed in this session.</p>
+      </div>
+
+      <div class="history-controls">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="search" id="history-search" class="search-input" placeholder="Search videos..." aria-label="Search history" />
+        </div>
+        <button class="btn btn-ghost btn-sm" id="clear-history-btn">Clear History</button>
+      </div>
+
+      <div class="history-list" id="history-list">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <p>No history yet.</p>
+          <span>Processed videos will appear here.</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast notifications -->
+  <div class="toast-container" id="toast-container" aria-live="assertive" aria-atomic="true" role="status"></div>
+
+  <!-- Loading overlay -->
+  <div class="global-loader" id="global-loader" hidden aria-busy="true" aria-label="Loading">
+    <div class="loader-ring"></div>
+    <p class="loader-text" id="loader-text">Processing...</p>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
